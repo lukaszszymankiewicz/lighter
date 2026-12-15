@@ -145,7 +145,7 @@ entity_blueprint_t entity_blueprint_lamp_big = {
     {
         SPRITE_LAMP_SMALL, 1, 32, 32, {
             1, // len
-            WOBBLE_CIRCLE,
+            WOBBLE_CIRCLE_SLOW,
             {
                 {
                     (SDL_Rect)       { 0,        0,   32,        32        },

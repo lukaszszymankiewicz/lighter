@@ -575,6 +575,9 @@ entity_t* ENT_init(
     int wobble_id            = blueprint->animation.animations[blueprint->starting_state].wobble_id;
 
     if (wobble_id == WOBBLE_CIRCLE || wobble_id == WOBBLE_CIRCLE_SLOW) {
+        entity->light.angle  = 2*PI * rand() / RAND_MAX;
+    }
+
     // interactions
     entity->hold             = NULL;
 

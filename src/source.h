@@ -4,7 +4,7 @@
 #define SOURCE_H
 
 #define MAX_LIGHTPOLYGON  10
-#define MAX_WOBBLE_LEN    100
+#define MAX_WOBBLE_LEN    118
 
 typedef short int direction_t;
 
