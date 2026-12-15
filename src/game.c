@@ -31,6 +31,8 @@ void GAME_init(
     game                 = (game_t*)malloc(sizeof(game_t));
     game->loop           = true;
     game->frame          = 0;
+
+    srand((unsigned int)SDL_GetPerformanceCounter());
 };
 
 void GAME_start_time(

@@ -32,7 +32,7 @@ void CON_init(
     keyboard->old_state   = NULL;
     keyboard->counter     = 0;
 
-    keyboard->state       = (Uint8*)malloc(sizeof(Uint8) * keyboard->len);
+    keyboard->state       = (Uint8*)calloc(keyboard->len, sizeof(Uint8));
     keyboard->old_state   = (Uint8*)malloc(sizeof(Uint8) * keyboard->len);
 
     CON_clean(keyboard);

@@ -1,7 +1,17 @@
 CC = gcc
-CFLAGS := --std=c99 -Wall
-LINKS = `pkg-config --cflags --libs sdl2 SDL2_image` 
-LIBS = -lGL -lGLU -lGLEW -lm 
+
+# MacOS
+ifeq ($(shell uname -s),Darwin)
+CFLAGS = --std=c99 -Wall `pkg-config --cflags sdl2 SDL2_image glew`
+LIBS = `pkg-config --libs sdl2 SDL2_image glew` -framework OpenGL
+$(shell mkdir -p build/data build/modules)
+endif
+
+# Linux
+ifeq ($(shell uname -s),Linux)
+CFLAGS = --std=c99 -Wall
+LIBS = `pkg-config --libs sdl2 SDL2_image` -lGL -lGLU -lGLEW -lm 
+endif
 
 FINAL_OBJ = lighter
 
@@ -51,7 +61,7 @@ OBJS =                                     \
 	$(BUILDDIR)/vertex.o                   \
 
 $(BUILDDIR)/lighter:	$(OBJS) $(BUILDDIR)/main.o
-	$(CC) $(CFLAGS) $(OBJS) $(BUILDDIR)/main.o -o $(BUILDDIR)/$(FINAL_OBJ) $(LINKS) $(LIBS)
+	$(CC) $(OBJS) $(BUILDDIR)/main.o -o $(BUILDDIR)/$(FINAL_OBJ) $(LIBS)
 
 clean:
 	rm -f $(BUILDDIR)/*.o

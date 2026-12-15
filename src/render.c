@@ -115,6 +115,7 @@ void RENDER_shader(
     printf("SHADER %d | ", shader_library[shader]->program);
     printf("TEXTURE %d | ", texture);
     printf("COUNT %d", count);
+    glFlush();
     glUseProgram(shader_library[shader]->program);
 
     glBindVertexArray(shader_library[shader]->vao);

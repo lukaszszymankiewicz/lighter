@@ -11,8 +11,11 @@
 #include "gfx.h"
 #include "global.h"
 
-#define OPENGL_MAJOR_VERSION 3
-#define OPENGL_MINOR_VERSION 3
+#define OPENGL_MACOS_MAJOR_VERSION 4
+#define OPENGL_MACOS_MINOR_VERSION 1
+
+#define OPENGL_LINUX_MAJOR_VERSION 3
+#define OPENGL_LINUX_MINOR_VERSION 3
 
 #define SHADER_CHECK_MODE    "rb"
 #define SHADER_READ_MODE     "r"
@@ -109,7 +112,7 @@ int GFX_check_shader_compile_status(
     if (status == GL_FALSE) {
         char buffer[max_buffer_len];
         glGetShaderInfoLog(shader_id, max_buffer_len, NULL, buffer);
-        printf("Shader compilation error: %s", buffer);
+        fprintf(stderr, "Shader compilation error: %s", buffer);
         return 0;
     }
     return 1;
@@ -124,7 +127,7 @@ int GFX_check_program_link_status(
     if (linked == GL_FALSE) {
         char buffer[max_buffer_len];
         glGetProgramInfoLog(program, max_buffer_len, NULL, buffer);
-        printf("Program link error: %s \n", buffer);
+        fprintf(stderr, "Program link error: %s \n", buffer);
         return 0;
     }
     return 1;
@@ -139,7 +142,7 @@ char* GFX_read_shader_from_file(
     
     fp = fopen(path, SHADER_CHECK_MODE);
     if(fp == NULL) {
-        printf("COULD NOT LOAD SHADER: %s!\n", path);
+        fprintf(stderr, "COULD NOT LOAD SHADER: %s!\n", path);
         return "";
     }
 
@@ -166,7 +169,7 @@ int GFX_compile_shader(
     glCompileShader(id);
 
     if (!GFX_check_shader_compile_status(id)) {
-        printf("Shader %s failed to compiled!\n", path);
+        fprintf(stderr, "Shader %s failed to compiled!\n", path);
         return -1; 
     }
     return (int)id;
@@ -336,8 +339,14 @@ bool GFX_init_window(
 
 bool GFX_init_sdl_with_gl(
 ) {
-    SDL_GL_SetAttribute(OPENGL_MAJOR_VERSION, OPENGL_MAJOR_VERSION);
-    SDL_GL_SetAttribute(OPENGL_MINOR_VERSION, OPENGL_MINOR_VERSION);
+#ifdef __APPLE__
+    SDL_Init(SDL_INIT_VIDEO);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, OPENGL_MACOS_MAJOR_VERSION);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, OPENGL_MACOS_MINOR_VERSION);
+#else
+    SDL_GL_SetAttribute(OPENGL_LINUX_MAJOR_VERSION, OPENGL_LINUX_MAJOR_VERSION);
+    SDL_GL_SetAttribute(OPENGL_LINUX_MINOR_VERSION, OPENGL_LINUX_MINOR_VERSION);
+#endif
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 1);
 
@@ -359,8 +368,10 @@ bool GFX_init_gl_params(
 ) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+#ifndef __APPLE__
     glEnable(GL_DEBUG_OUTPUT);
     glDebugMessageCallback(MessageCallback, 0);
+#endif
 
     return true;
 }

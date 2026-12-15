@@ -1,5 +1,6 @@
 #version 330 core
 
+out     vec4      FragColor;
 uniform vec2      aScale;
 uniform vec4      aColor;
 uniform vec2      emit;
@@ -16,7 +17,7 @@ void main() {
     float dist       = lenn(gl_FragCoord.xy - emit.xy);
 
     vec2 TexCoord = gl_FragCoord.xy / aScale - 1;
-    vec4 TexColor = texture2D(ourTexture, TexCoord);
+    vec4 TexColor = texture(ourTexture, TexCoord);
 
-    gl_FragColor        = mix(vec4(TexColor.rgb, 0.5), aColor, dist/diffuse);
+    FragColor           = mix(vec4(TexColor.rgb, 0.5), aColor, dist/diffuse);
 }

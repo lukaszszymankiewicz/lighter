@@ -305,7 +305,11 @@ void SCENE_put_light_polygon_to_scene(
 
     object->shader_id  = SHADER_LIGHT;
     object->texture    = texture;
+#ifdef __APPLE__
+    object->mode       = GL_TRIANGLE_FAN;
+#else
     object->mode       = GL_POLYGON;
+#endif
     
     object->vertices       = vertices;
     object->n_vertices     = MAT_n(vertices);
