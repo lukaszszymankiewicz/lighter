@@ -382,6 +382,8 @@ bool GFX_init_png(
 };
 
 void GFX_update() {
+    // macOS presents nothing unless the default framebuffer is bound
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
     SDL_GL_SwapWindow(window);
     SDL_UpdateWindowSurface(window);
 };

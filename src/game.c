@@ -17,20 +17,37 @@
 
 game_t *game      = NULL;
 
+void GAME_handle_gfx_debug_key(
+    SDL_Scancode key
+) {
+    switch (key) {
+        case SDL_SCANCODE_1: SCENE_toggle_layer(LAYER_TILE);    break;
+        case SDL_SCANCODE_2: SCENE_toggle_layer(LAYER_SPRITE);  break;
+        case SDL_SCANCODE_3: SCENE_toggle_layer(LAYER_LIGHT);   break;
+        case SDL_SCANCODE_4: SCENE_toggle_layer(LAYER_DIFFUSE); break;
+        default: break;
+    }
+}
+
 void GAME_handle_window_events(
 ) {
     while (SDL_PollEvent(&(game->event)) != 0) {
-        if (game->event.type == SDL_QUIT) { 
-            game->loop = false; 
+        if (game->event.type == SDL_QUIT) {
+            game->loop = false;
+        }
+        if (game->gfx_debug && game->event.type == SDL_KEYDOWN && !game->event.key.repeat) {
+            GAME_handle_gfx_debug_key(game->event.key.keysym.scancode);
         }
     }
 }
 
 void GAME_init(
+    bool gfx_debug
 ) {
     game                 = (game_t*)malloc(sizeof(game_t));
     game->loop           = true;
     game->frame          = 0;
+    game->gfx_debug      = gfx_debug;
 
     srand((unsigned int)SDL_GetPerformanceCounter());
 };
@@ -65,12 +82,20 @@ void GAME_draw_everything(
 
     SCENE_activate_buffer(FIRST_BUFFER);
         SCENE_activate_layer(SCALED_IMAGE);
-            SCENE_draw_scaled_buffer();
+            SCENE_draw_scaled_buffer(SHADER_TEXTURE);
 
     SCENE_activate_buffer(DEFAULT_FRAMEBUFFER);
         SCENE_activate_layer(SCALED_IMAGE);
             SCENE_render_current_layer();
     
+    // diffuse (world only)
+    SCENE_activate_buffer(FIRST_BUFFER);
+        SCENE_activate_layer(LAYER_DIFFUSE);
+            SCENE_draw_scaled_buffer(SHADER_DIFFUSE);
+
+    SCENE_activate_buffer(DEFAULT_FRAMEBUFFER);
+        SCENE_render_current_layer();
+
     // cleanup
     SCENE_clean_buffer(FIRST_BUFFER);
     SCENE_clear_layer(SCALED_IMAGE);
@@ -83,11 +108,13 @@ void GAME_draw_everything(
             SCENE_render_current_layer();
 
         SCENE_activate_layer(SCALED_IMAGE);
-            SCENE_draw_scaled_buffer();
+            SCENE_draw_scaled_buffer(SHADER_TEXTURE);
 
     SCENE_activate_buffer(DEFAULT_FRAMEBUFFER);
         SCENE_activate_layer(SCALED_IMAGE);
-            SCENE_render_current_layer();
+            if (SCENE_layer_is_on(LAYER_LIGHT)) {
+                SCENE_render_current_layer();
+            }
 
     GFX_update();
 }
@@ -101,6 +128,8 @@ void GAME_fill_scene(
     SCENE_add_layer(LAYER_SPRITE, "Sprites");
     SCENE_add_layer(SCALED_IMAGE, "Pixelated Image");
     
+    SCENE_add_layer(LAYER_DIFFUSE, "Diffuse");
+
     SCENE_add_buffer(FIRST_BUFFER, SCREEN_WIDTH, SCREEN_HEIGHT);
 }
 
@@ -146,8 +175,9 @@ void GAME_loop(
 }
 
 void GAME_new(
+    bool gfx_debug
 ) {
-    GAME_init();
+    GAME_init(gfx_debug);
     COMPONENTS_init();
 
     MOD_init();
@@ -172,8 +202,9 @@ void GAME_close(
 };
 
 void GAME_run(
+    bool gfx_debug
 ) {
-    GAME_new();
+    GAME_new(gfx_debug);
     GAME_loop();
     GAME_close();
 }

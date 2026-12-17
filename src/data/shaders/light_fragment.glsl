@@ -17,6 +17,8 @@ void main() {
     float dist       = lenn(gl_FragCoord.xy - emit.xy);
 
     vec2 TexCoord = gl_FragCoord.xy / aScale - 1;
+    // NOTE: this samples the buffer being drawn into (undefined in OpenGL, works on macOS).
+    // If light breaks on another GPU, sample a copy of the buffer made before each polygon.
     vec4 TexColor = texture(ourTexture, TexCoord);
 
     FragColor           = mix(vec4(TexColor.rgb, 0.5), aColor, dist/diffuse);

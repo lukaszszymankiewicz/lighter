@@ -330,7 +330,7 @@ void LVL_put_to_scene(
     }
 
     // put all gathered vertices on scene
-    SCENE_put_texture_to_scene("tiles", vertices, tileset);
+    SCENE_put_texture_to_scene("tiles", vertices, tileset, SHADER_TEXTURE);
 }
 
 void LVL_free(

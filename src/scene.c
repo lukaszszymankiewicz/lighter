@@ -216,6 +216,12 @@ bool SCENE_layer_is_off(
     return !(SCENE_layer_is_on(layer));
 }
 
+void SCENE_toggle_layer(
+    int      layer
+) {
+    scene->layers[layer].on = !SCENE_layer_is_on(layer);
+}
+
 int SCENE_get_buffer_tex(
 ) {
     return scene->buffers[scene->cur_buffer]->texture;
@@ -364,11 +370,12 @@ array_t *SCENE_texture_pos(
 void SCENE_put_texture_to_scene(
     char    *name,
     array_t *vertices,
-    int      texture
+    int      texture,
+    int      shader
 ) {
     render_object_t* object = SCENE_new_object();
 
-    object->shader_id       = SHADER_TEXTURE;
+    object->shader_id       = shader;
     object->texture         = texture;
     object->mode            = GL_TRIANGLES;
     object->vertices        = vertices;
@@ -389,7 +396,7 @@ int SCENE_get_screen_multiplication_coef(
     float w, float h
 ) {
     int pix_scale_w = (int)FRAMEBUFFER_WIDTH / (int)w;
-    int pix_scale_h = (int)FRAMEBUFFER_WIDTH / (int)h;
+    int pix_scale_h = (int)FRAMEBUFFER_HEIGHT / (int)h;
 
     return MIN(pix_scale_w, pix_scale_h);
 }
@@ -397,6 +404,7 @@ int SCENE_get_screen_multiplication_coef(
 // scale cur_buffer to fit on DEFAULT_FRAMEBUFFER (physical screen size) and put such texture on
 // current layer
 void SCENE_draw_scaled_buffer(
+    int shader
 ) {
     int buffer = scene->cur_buffer;
 
@@ -423,7 +431,7 @@ void SCENE_draw_scaled_buffer(
         false,          true
     );
 
-    SCENE_put_texture_to_scene("buffer", vertices, texture);
+    SCENE_put_texture_to_scene("buffer", vertices, texture, shader);
     SCENE_activate_buffer(buffer);
 }
 

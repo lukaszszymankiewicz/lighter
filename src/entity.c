@@ -671,7 +671,7 @@ void ENT_put_to_scene(
     );
 
     // put all gathered vertices on scene
-    SCENE_put_texture_to_scene(entity->name, vertices, texture);
+    SCENE_put_texture_to_scene(entity->name, vertices, texture, SHADER_TEXTURE);
 }
 
 void ENT_free(

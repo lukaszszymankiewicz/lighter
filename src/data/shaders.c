@@ -20,6 +20,13 @@ shader_program_blueprint_t shader_texture = {
     "",
 };
 
+shader_program_blueprint_t shader_diffuse = {
+    SHADER_DIFFUSE,
+    "./src/data/shaders/tex_vertex.glsl",
+    "./src/data/shaders/diffuse_fragment.glsl",
+    "",
+};
+
 void LIB_read_shader_blueprint(
     shader_program_blueprint_t *blueprint
 ) {
@@ -39,4 +46,5 @@ void LIB_create_shaders_library(
 ) {
     LIB_read_shader_blueprint(&shader_light);
     LIB_read_shader_blueprint(&shader_texture);
+    LIB_read_shader_blueprint(&shader_diffuse);
 };
