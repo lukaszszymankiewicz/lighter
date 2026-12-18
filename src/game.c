@@ -1,6 +1,7 @@
 #include <SDL2/SDL_timer.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "data/library.h"
 #include "modules/modules.h"
@@ -16,6 +17,12 @@
 #include "timer.h"
 
 game_t *game      = NULL;
+
+bool GAME_flag(
+    game_flag_t flag
+) {
+    return game->flags[flag];
+}
 
 void GAME_handle_gfx_debug_key(
     SDL_Scancode key
@@ -35,19 +42,19 @@ void GAME_handle_window_events(
         if (game->event.type == SDL_QUIT) {
             game->loop = false;
         }
-        if (game->gfx_debug && game->event.type == SDL_KEYDOWN && !game->event.key.repeat) {
+        if (game->flags[FLAG_GFX_DEBUG] && game->event.type == SDL_KEYDOWN && !game->event.key.repeat) {
             GAME_handle_gfx_debug_key(game->event.key.keysym.scancode);
         }
     }
 }
 
 void GAME_init(
-    bool gfx_debug
+    const bool flags[MAX_FLAGS]
 ) {
     game                 = (game_t*)malloc(sizeof(game_t));
     game->loop           = true;
     game->frame          = 0;
-    game->gfx_debug      = gfx_debug;
+    memcpy(game->flags, flags, sizeof(game->flags));
 
     srand((unsigned int)SDL_GetPerformanceCounter());
 };
@@ -66,7 +73,7 @@ void GAME_set_camera(
 
 void GAME_draw_everything(
 ) {
-    printf("\n\nFRAME %d ---------- \n", game->frame);
+    GFX_LOG("\n\nFRAME %d ---------- \n", game->frame);
 
     SCENE_clear();
     GAME_set_camera();
@@ -175,9 +182,9 @@ void GAME_loop(
 }
 
 void GAME_new(
-    bool gfx_debug
+    const bool flags[MAX_FLAGS]
 ) {
-    GAME_init(gfx_debug);
+    GAME_init(flags);
     COMPONENTS_init();
 
     MOD_init();
@@ -202,9 +209,9 @@ void GAME_close(
 };
 
 void GAME_run(
-    bool gfx_debug
+    const bool flags[MAX_FLAGS]
 ) {
-    GAME_new(gfx_debug);
+    GAME_new(flags);
     GAME_loop();
     GAME_close();
 }

@@ -11,6 +11,7 @@
 #include "mat.h"
 #include "render.h"
 #include "scene.h"
+#include "flags.h"
 
 #define RECT_VERTICES_ROWS         6
 #define RECT_VERTICES_COLS         2
@@ -440,14 +441,14 @@ void SCENE_render_current_layer(
     int layer  = scene->cur_layer;
     int target = scene->cur_buffer;
 
-    printf("\nLAYER: %s | n_objects: %d ", scene->layers[layer].name, scene->layers[layer].n_objs+1);
+    GFX_LOG("\nLAYER: %s | n_objects: %d ", scene->layers[layer].name, scene->layers[layer].n_objs+1);
     if (SCENE_layer_is_off(layer)) {
-        printf("objects to render: 0\n");
+        GFX_LOG("objects to render: 0\n");
         return;
     }
 
     for (int i=0; i<scene->layers[layer].n_objs+1; i++) {
-        printf("\n    OBJECT: %d | ", i);
+        GFX_LOG("\n    OBJECT: %d | ", i);
 
         RENDER_set_viewport(
             scene->buffers[target]->id,

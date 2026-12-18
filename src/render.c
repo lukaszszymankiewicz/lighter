@@ -7,6 +7,7 @@
 
 #include "./data/library.h"
 
+#include "flags.h"
 #include "global.h"
 #include "render.h"
 
@@ -98,7 +99,7 @@ void RENDER_set_viewport(
     int            buffer_w,
     int            buffer_h
 ) { 
-    printf("BUFFER: %d | size: %d %d %d %d | ", buffer, 0, 0, buffer_w, buffer_h);
+    GFX_LOG("BUFFER: %d | size: %d %d %d %d | ", buffer, 0, 0, buffer_w, buffer_h);
     glBindFramebuffer(GL_FRAMEBUFFER, buffer);
     glViewport(0, 0, buffer_w, buffer_h);    
 }
@@ -112,9 +113,9 @@ void RENDER_shader(
     int            count,
     int            mode
 ) { 
-    printf("SHADER %d | ", shader_library[shader]->program);
-    printf("TEXTURE %d | ", texture);
-    printf("COUNT %d", count);
+    GFX_LOG("SHADER %d | ", shader_library[shader]->program);
+    GFX_LOG("TEXTURE %d | ", texture);
+    GFX_LOG("COUNT %d", count);
     glFlush();
     glUseProgram(shader_library[shader]->program);
 

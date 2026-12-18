@@ -5,6 +5,7 @@
 #include "animation.h"
 #include "controller.h"
 #include "entity.h"
+#include "flags.h"
 #include "geometry.h"
 #include "global.h"
 #include "scene.h"
@@ -15,7 +16,7 @@
 #define VERTICES_PER_SINGLE_SPRITE 24
 #define SPRITES_VERTICES_FOR_SCENE MAX_SPRITES*VERTICES_PER_SINGLE_SPRITE
 
-int state_collisions[3][3] = {
+int state_collisions[MAX_STATE][3] = {
     //  STANDING, WALKING, JUMPING
     {1,            1,         1    },
     {1,            1,         1    },
@@ -750,7 +751,17 @@ void ENT_update_collision(
             
             if((x_collision!=-1) || (y_collision!=-1) || (y_falling!=-1)) {
 
-                printf("collision! \n");
+                COLLISION_LOG("[col] collision occured!\n"
+                    "    entity: %s (pos: (%d, %d), vel: (%d, %d), state: %d)\n"
+                    "    hit-box: (%d, %d)x(%d, %d)\n"
+                    "with\n"
+                    "    segment: (%d, %d)-(%d, %d)\n"
+                    "colpoint:\n"
+                    "    x: %d, y: %d, floor: %d\n",
+                    entity->name, entity->x, entity->y, entity->x_vel, entity->y_vel, entity->state,
+                    entity->x + rect.x, entity->y + rect.y, entity->x + rect.x + rect.w, entity->y + rect.y + rect.h,
+                    obstacle->x1, obstacle->y1, obstacle->x2, obstacle->y2,
+                    x_collision, y_collision, y_falling);
             }
     
             if (x_collision != -1) { SRTLST_insert(&x_intersections, x_collision, 0); }
@@ -763,11 +774,11 @@ void ENT_update_collision(
         entity->x_vel = 0;  //stop moving!
 
         if (entity->direction == LEFT) {
-            entity->x = SRTLST_get_last(x_intersections);
+            entity->x = SRTLST_get_last(x_intersections) + 1;
         }
         else {
             int w = ENT_current_frame_width(entity);
-            entity->x = x_intersections->value - w;
+            entity->x = x_intersections->value - w - 1;
         }
     }
 
@@ -776,7 +787,7 @@ void ENT_update_collision(
         // moving up
         if (entity->y_vel > 0) { 
             int h = ENT_current_frame_height(entity);
-            entity->y = y_intersections->value + h;
+            entity->y = y_intersections->value - h - 2;
         }
 
         // falling down
@@ -792,9 +803,14 @@ void ENT_update_collision(
         entity->state = FALLING_DOWN;
     }
 
-    free(x_intersections);
-    free(y_intersections);
-    free(falling);
+    if (x_intersections || y_intersections || falling) {      // something was hit
+        COLLISION_LOG("result:\n    entity: %s (pos: (%d, %d), vel: (%d, %d), state: %d)\n\n",
+            entity->name, entity->x, entity->y, entity->x_vel, entity->y_vel, entity->state);
+    }
+
+    SRTLST_free(x_intersections);
+    SRTLST_free(y_intersections);
+    SRTLST_free(falling);
 
     if (frame) {
         free(frame);

@@ -6,9 +6,15 @@ int main(
     int   argc,
     char *argv[]
 ) {
-    bool gfx_debug = argc > 1 && strcmp(argv[1], "--GFX_DEBUG") == 0;
+    bool flags[MAX_FLAGS] = { false };
 
-    GAME_run(gfx_debug);
+    for (int a=1; a<argc; a++) {
+        for (int f=0; f<MAX_FLAGS; f++) {
+            if (strcmp(argv[a], FLAG_NAMES[f]) == 0) { flags[f] = true; }
+        }
+    }
+
+    GAME_run(flags);
 
     return 0;
 }

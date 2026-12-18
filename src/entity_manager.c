@@ -118,8 +118,8 @@ void ENTMAT_update(
         if (!entity) { continue; }
 
         if (ENTMAN_entity_in_update_range(entity)) {
-            ENTMAN_apply_collision(obstacles, entity);
             ENT_update(entity); 
+            ENTMAN_apply_collision(obstacles, entity);
             ENT_resolve(entity);
         }
     }
